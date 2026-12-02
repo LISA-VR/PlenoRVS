@@ -60,7 +60,11 @@
   <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script defer src="static/js/index.js"></script>
-  
+  <!-- The template colours links like body text; make links in the text sections visible. -->
+  <style>
+    .content a:not(.button), .subtitle a { color: #2563eb !important; text-decoration: underline; }
+    figure figcaption { font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
+  </style>
 </head>
 <body>
 
@@ -193,21 +197,15 @@
                 </a>
               </span>
               <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                  <span>Supplementary (Coming Soon)</span>
-                </a>
-              </span>
-              <span class="link-block">
                 <a href="https://dipot.ulb.ac.be/dspace/bitstream/2013/408251/3/poster_plenoRVS.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-file-pdf"></i></span>
                   <span>Poster</span>
                 </a>
               </span>
               <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fab fa-github"></i></span>
-                  <span>Code (Coming Soon)</span>
+                <a href="https://gitlab.ulb.be/hovitron/utilities/rvs-plenoptic" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-gitlab"></i></span>
+                  <span>Code</span>
                 </a>
               </span>
               </div>
@@ -217,6 +215,21 @@
       </div>
     </div>
   </section>
+
+<!-- Teaser: pose traces rendered by PlenoRVS on natural plenoptic captures -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="columns is-vcentered">
+        <div class="column"><video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/rabbit.mp4" type="video/mp4"></video></div>
+        <div class="column"><video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/triview.mp4" type="video/mp4"></video></div>
+        <div class="column"><video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/deer.mp4" type="video/mp4"></video></div>
+      </div>
+      <h2 class="subtitle has-text-centered">Free navigation rendered by PlenoRVS directly from the micro-images of natural plenoptic captures.</h2>
+    </div>
+  </div>
+</section>
+<!-- End teaser -->
 
 <!-- Paper abstract -->
 <section class="section hero is-light">
@@ -232,6 +245,131 @@
   </div>
 </section>
 <!-- End paper abstract -->
+
+<!-- Introduction and goal (poster structure) -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Introduction</h2>
+    <ul>
+      <li>Subaperture view rendering introduces artifacts and does not allow free navigation. Existing view synthesis methods, such as Gaussian splatting and NeRF, cannot directly use plenoptic images.</li>
+      <li>We introduce PlenoRVS, a DIBR-based rendering method for plenoptic images, without a conversion step to pinhole images.</li>
+      <li>Our method improves rendering accuracy and extends the navigation range for plenoptic images.</li>
+    </ul>
+
+    <h2 class="title is-3 has-text-centered">Goal: View Synthesis Using Plenoptic Cameras</h2>
+    <figure class="has-text-centered">
+      <img src="static/images/poster/goal.jpg" alt="Conventional pinhole-based pipelines compared with the direct PlenoRVS pipeline" style="width: 100%" loading="lazy">
+      <figcaption>Conventional pipelines convert the plenoptic image to pinhole (subaperture) views before DIBR, NeRF or 3DGS, which creates artifacts. PlenoRVS uses the micro-images directly for view synthesis.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Method -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+
+    <div class="columns is-vcentered">
+      <div class="column is-half">
+        <h3 class="title is-4">The plenoptic camera</h3>
+        <p class="has-text-justified">A focused plenoptic camera places a micro-lens array between the main lens and the sensor. We model it with the main lens, the micro-lens array of diameter D and the sensor, so that every pixel can be traced back to a ray in the scene.</p>
+      </div>
+      <div class="column is-half">
+        <figure class="has-text-centered"><img src="static/images/poster/camera_model.jpg" alt="Focused plenoptic camera model" style="width: 100%" loading="lazy"></figure>
+      </div>
+    </div>
+
+    <h3 class="title is-4">Pipeline</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/poster/pipeline.jpg" alt="PlenoRVS pipeline from input micro-images to output view" style="width: 100%" loading="lazy">
+      <figcaption>From the plenoptic image and its depth: pixel identification in hexagonal micro-image coordinates, projection to 3D, projection to the target view, filling (depth test, alpha blending and rasterization), then quality filtering and colour normalization.</figcaption>
+    </figure>
+
+    <div class="columns">
+      <div class="column is-half">
+        <h3 class="title is-4">Image layout</h3>
+        <figure class="has-text-centered"><img src="static/images/poster/image_layout.jpg" alt="Hexagonal micro-lens coordinates" style="width: 100%; max-width: 380px" loading="lazy"></figure>
+        <p class="has-text-justified">Each pixel is identified by the hexagonal coordinates of its micro-lens, which gives direct access to the neighbouring micro-images.</p>
+      </div>
+      <div class="column is-half">
+        <h3 class="title is-4">Projection equation</h3>
+        <figure class="has-text-centered"><img src="static/images/poster/projection.jpg" alt="Projection equation p_m = K_m T_m K_M P" style="width: 100%" loading="lazy"></figure>
+        <p class="has-text-justified">A 3D point P projects to a pixel p<sub>m</sub> of micro-image m through the main lens (K<sub>M</sub>), the transform from the main lens to the micro-lens (T<sub>m</sub>) and the micro-lens itself (K<sub>m</sub>).</p>
+      </div>
+    </div>
+
+    <h3 class="title is-4">Blending</h3>
+    <p class="has-text-justified">Overlapping contributions from neighbouring micro-images are blended as RGBA = &Sigma;<sub>i</sub> &alpha;<sub>i</sub> &times; c<sub>i</sub>, combined with a depth test.</p>
+    <figure class="has-text-centered">
+      <img src="static/images/poster/blending.jpg" alt="Effect of the depth test and of blending" style="width: 100%; max-width: 640px" loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+
+    <h3 class="title is-4">Objective evaluation (PSNR)</h3>
+    <figure class="has-text-centered"><img src="static/images/poster/psnr.jpg" alt="Objective evaluation table" style="width: 100%" loading="lazy"></figure>
+
+    <h3 class="title is-4">Rendering time</h3>
+    <figure class="has-text-centered"><img src="static/images/poster/rendering_time.jpg" alt="Rendering time table" style="width: 100%; max-width: 560px" loading="lazy"></figure>
+
+    <h3 class="title is-4">Subaperture image rendering</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/poster/subaperture.jpg" alt="Subaperture image rendering compared with Raytrix, the Plenoptic Toolbox and LLMV" style="width: 100%" loading="lazy">
+      <figcaption>Comparison with Raytrix, the Plenoptic Toolbox [1] and LLMV [2].</figcaption>
+    </figure>
+
+    <h3 class="title is-4">View synthesis</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/poster/view_synthesis.jpg" alt="View synthesis compared with Gaussian splatting, NeRF and DIBR" style="width: 100%" loading="lazy">
+      <figcaption>Comparison with DIBR (RVS) [3], NeRF [4] and Gaussian splatting [5], from the central view to middle and far extrapolation.</figcaption>
+    </figure>
+
+    <p>Datasets: <a href="https://zenodo.org/communities/lisavr" target="_blank">LISA-VR's plenoptic 2.0 datasets on Zenodo</a>.</p>
+  </div>
+</section>
+
+<!-- Conclusion and future work -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <div class="columns">
+      <div class="column is-half">
+        <h2 class="title is-3">Conclusion</h2>
+        <ul>
+          <li>Enables view synthesis for plenoptic cameras.</li>
+          <li>More control and a wider navigation range than subaperture view rendering methods.</li>
+          <li>More accurate than classical view synthesis methods, which require conversion to pinhole images.</li>
+        </ul>
+      </div>
+      <div class="column is-half">
+        <h2 class="title is-3">Future work</h2>
+        <p>Reduce artifacts. Two main directions will help improve rendering quality:</p>
+        <ol>
+          <li>Calibration</li>
+          <li>Disparity estimation</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- References -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-4">References</h2>
+    <ol class="is-size-7">
+      <li>Palmieri, Koch, Veld, "The Plenoptic 2.0 Toolbox: Benchmarking of Depth Estimation Methods for MLA-Based Focused Plenoptic Cameras," ICIP 2018.</li>
+      <li>Bonatto et al., "Multiview from Micro-Lens Image of Multi-Focused Plenoptic Camera," IC3D 2021.</li>
+      <li>Bonatto, Fachada, Rogge, Munteanu, Lafruit, "Real-Time Depth Video-Based Rendering for 6-DoF HMD Navigation and Light Field Displays," IEEE Access, 2021.</li>
+      <li>Mildenhall, Srinivasan, Tancik, Barron, Ramamoorthi, Ng, "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis," ECCV 2020.</li>
+      <li>Kerbl, Kopanas, Leimkuehler, Drettakis, "3D Gaussian Splatting for Real-Time Radiance Field Rendering," ACM Trans. Graph., 2023.</li>
+    </ol>
+  </div>
+</section>
 
 <!-- Acknowledgments -->
 <section class="section" id="Acknowledgments">
