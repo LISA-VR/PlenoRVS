@@ -64,6 +64,8 @@
   <style>
     .content a:not(.button), .subtitle a { color: #2563eb !important; text-decoration: underline; }
     figure figcaption { font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
+    /* Figures slightly smaller than the text column (the teaser videos are not figures). */
+    figure { max-width: 85%; margin-left: auto !important; margin-right: auto !important; }
   </style>
 </head>
 <body>
@@ -288,7 +290,7 @@
     <div class="columns">
       <div class="column is-half">
         <h3 class="title is-4">Image layout</h3>
-        <figure class="has-text-centered"><img src="static/images/poster/image_layout.jpg" alt="Hexagonal micro-lens coordinates" style="width: 100%; max-width: 380px" loading="lazy"></figure>
+        <figure class="has-text-centered"><img src="static/images/poster/image_layout.jpg" alt="Hexagonal micro-lens coordinates" style="width: 100%; max-width: 325px" loading="lazy"></figure>
         <p class="has-text-justified">Each pixel is identified by the hexagonal coordinates of its micro-lens, which gives direct access to the neighbouring micro-images.</p>
       </div>
       <div class="column is-half">
@@ -301,7 +303,7 @@
     <h3 class="title is-4">Blending</h3>
     <p class="has-text-justified">Overlapping contributions from neighbouring micro-images are blended as RGBA = &Sigma;<sub>i</sub> &alpha;<sub>i</sub> &times; c<sub>i</sub>, combined with a depth test.</p>
     <figure class="has-text-centered">
-      <img src="static/images/poster/blending.jpg" alt="Effect of the depth test and of blending" style="width: 100%; max-width: 640px" loading="lazy">
+      <img src="static/images/poster/blending.jpg" alt="Effect of the depth test and of blending" style="width: 100%; max-width: 545px" loading="lazy">
     </figure>
   </div>
 </section>
@@ -315,7 +317,7 @@
     <figure class="has-text-centered"><img src="static/images/poster/psnr.jpg" alt="Objective evaluation table" style="width: 100%" loading="lazy"></figure>
 
     <h3 class="title is-4">Rendering time</h3>
-    <figure class="has-text-centered"><img src="static/images/poster/rendering_time.jpg" alt="Rendering time table" style="width: 100%; max-width: 560px" loading="lazy"></figure>
+    <figure class="has-text-centered"><img src="static/images/poster/rendering_time.jpg" alt="Rendering time table" style="width: 100%; max-width: 475px" loading="lazy"></figure>
 
     <h3 class="title is-4">Subaperture image rendering</h3>
     <figure class="has-text-centered">
@@ -333,27 +335,15 @@
   </div>
 </section>
 
-<!-- Conclusion and future work -->
+<!-- Conclusion -->
 <section class="section hero is-light">
   <div class="container is-max-desktop content">
-    <div class="columns">
-      <div class="column is-half">
-        <h2 class="title is-3">Conclusion</h2>
-        <ul>
-          <li>Enables view synthesis for plenoptic cameras.</li>
-          <li>More control and a wider navigation range than subaperture view rendering methods.</li>
-          <li>More accurate than classical view synthesis methods, which require conversion to pinhole images.</li>
-        </ul>
-      </div>
-      <div class="column is-half">
-        <h2 class="title is-3">Future work</h2>
-        <p>Reduce artifacts. Two main directions will help improve rendering quality:</p>
-        <ol>
-          <li>Calibration</li>
-          <li>Disparity estimation</li>
-        </ol>
-      </div>
-    </div>
+    <h2 class="title is-3 has-text-centered">Conclusion</h2>
+    <ul>
+      <li>Enables view synthesis for plenoptic cameras.</li>
+      <li>More control and a wider navigation range than subaperture view rendering methods.</li>
+      <li>More accurate than classical view synthesis methods, which require conversion to pinhole images.</li>
+    </ul>
   </div>
 </section>
 
