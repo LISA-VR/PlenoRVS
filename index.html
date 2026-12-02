@@ -66,6 +66,10 @@
     figure figcaption { font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
     /* Figures slightly smaller than the text column (the teaser videos are not figures). */
     figure { max-width: 85%; margin-left: auto !important; margin-right: auto !important; }
+    /* Raw plenoptic input zoom under each teaser video, smaller than the video. */
+    .teaser-input { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+    .teaser-input span { font-size: 0.85rem; font-weight: 600; }
+    .teaser-input img { width: 50%; border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -223,9 +227,18 @@
   <div class="container is-max-desktop">
     <div class="hero-body">
       <div class="columns is-vcentered">
-        <div class="column"><video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/rabbit.mp4" type="video/mp4"></video></div>
-        <div class="column"><video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/triview.mp4" type="video/mp4"></video></div>
-        <div class="column"><video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/deer.mp4" type="video/mp4"></video></div>
+        <div class="column">
+          <video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/rabbit.mp4" type="video/mp4"></video>
+          <div class="teaser-input"><span>Input:</span><img src="static/images/inputs/rabbit_input.jpg" alt="Zoom on the raw plenoptic image of the rabbit scene"></div>
+        </div>
+        <div class="column">
+          <video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/triview.mp4" type="video/mp4"></video>
+          <div class="teaser-input"><span>Input:</span><img src="static/images/inputs/triview_input.jpg" alt="Zoom on the raw plenoptic image of the triview scene"></div>
+        </div>
+        <div class="column">
+          <video autoplay muted loop playsinline preload="metadata" style="width: 100%; border-radius: 6px"><source src="static/videos/deer.mp4" type="video/mp4"></video>
+          <div class="teaser-input"><span>Input:</span><img src="static/images/inputs/deer_input.jpg" alt="Zoom on the raw plenoptic image of the deer scene"></div>
+        </div>
       </div>
       <h2 class="subtitle has-text-centered">Free navigation rendered by PlenoRVS directly from the micro-images of natural plenoptic captures.</h2>
     </div>
