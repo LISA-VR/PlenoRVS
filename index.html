@@ -348,6 +348,74 @@
   </div>
 </section>
 
+<!-- Usage -->
+<section class="section hero is-light" id="Usage">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Usage</h2>
+
+    <h3 class="title is-4">Compiling PlenoRVS</h3>
+    <p>Dependencies:</p>
+    <ul>
+      <li>CMake 3.24 or later and a C++20 compiler.</li>
+      <li>The OpenGL and X11 development files (on Ubuntu: <code>libgl-dev libx11-dev</code>).</li>
+      <li>glm and OpenCV 4.9 are downloaded by CMake, which builds OpenCV with OpenEXR. To use an installed OpenCV 4 with OpenEXR instead, add <code>-DUSE_SYSTEM_OPENCV=ON</code> to the <code>cmake</code> command.</li>
+    </ul>
+    <pre><code>git clone https://github.com/LISA-VR/PlenoRVS.git
+cd PlenoRVS
+mkdir build &amp;&amp; cd build
+cmake ..
+make -j</code></pre>
+    <p>This writes the executable <code>build/bin/rvs</code> and its OpenGL shaders in <code>build/bin/shaders</code>.</p>
+
+    <h3 class="title is-4">Using RVS directly</h3>
+    <p><code>rvs</code> takes one configuration file, in the format of the MPEG Reference View Synthesizer:</p>
+    <pre><code>cd build/bin
+./rvs rvs_config.json</code></pre>
+    <p>Run it from <code>build/bin</code>, where it finds its shaders. It renders with OpenGL and needs an X display with GLX; on a machine without a display, run it through Xvfb:</p>
+    <pre><code>xvfb-run -s "-screen 0 1280x1024x24 +extension GLX" ./rvs rvs_config.json</code></pre>
+    <p>The configuration file names:</p>
+    <ul>
+      <li>a camera file holding the plenoptic input camera and the virtual cameras,</li>
+      <li>a colour profile pointing to the plenoptic image,</li>
+      <li>a depth profile pointing to its depth map (OpenEXR, depth from the main lens in mm),</li>
+      <li>and the output images.</li>
+    </ul>
+    <p>The input camera uses the <code>Plenoptic</code> projection with these keys:</p>
+    <pre><code>{
+  "Name": "plenoptic",
+  "Projection": "Plenoptic",
+  "Resolution": [width, height],
+  "Focal": [F / pixel size, F / pixel size],
+  "plenopticDiameter": micro-image diameter (px),
+  "plenopticCenter": [x, y] of one micro-lens centre (px),
+  "plenopticPixelSize": pixel size (mm),
+  "plenopticF": main-lens focal length F (mm),
+  "plenopticD": main lens to micro-lens array distance D (mm),
+  "plenopticS": micro-lens array to sensor distance s (mm),
+  "plenopticConfig": 0 (hexagonal, lens rows) or 1 (hexagonal, lens columns)
+}</code></pre>
+    <p>The virtual cameras are ordinary <code>Perspective</code> cameras, placed in the plane of the main lens. The simplest way to get a working set of files is to run the Python script below once: it writes them all in <code>&lt;out&gt;/rvs/</code>, and they can then be edited and passed to <code>rvs</code> by hand.</p>
+
+    <h3 class="title is-4">Using the Python script</h3>
+    <p><code>scripts/synthesize.py</code> builds the RVS files from a simple camera file, the plenoptic image and its depth or disparity map, runs RVS, and collects the rendered views. It needs Python 3 with NumPy and OpenCV:</p>
+    <pre><code>pip install numpy opencv-python</code></pre>
+    <p>Two views to the left and right of the centre of the main lens, from a disparity map:</p>
+    <pre><code>python scripts/synthesize.py --camera examples/deer.json --image deer.png --disparity u.exr \
+    --out views/ --pose 1 0 --pose -1 0</code></pre>
+    <p>A 24-view spiral, from a depth map:</p>
+    <pre><code>python scripts/synthesize.py --camera examples/deer.json --image deer.png --depth depth.exr \
+    --out views/ --spiral 24</code></pre>
+    <ul>
+      <li><code>--camera</code>: a JSON file with the micro-image <code>diameter</code> (px), the <code>center</code> of one micro-lens (px), the lattice <code>layout</code> (0 or 1), and <code>focal_mm</code>, <code>lens_mla_mm</code>, <code>mla_sensor_mm</code>, <code>pixel_mm</code>; <code>aperture_radius_mm</code> is optional. <code>examples/deer.json</code> is an example.</li>
+      <li><code>--disparity</code>: the distance <i>u</i> (px) between the pixels that see the same scene point in two adjacent micro-images. Add <code>--relative</code> when the map holds <i>u</i> − <i>d</i><sub>px</sub>.</li>
+      <li><code>--depth</code>: the depth from the main lens (mm). Both maps are <code>.exr</code> or <code>.npy</code> files with the size of the image.</li>
+      <li><code>--pose Y Z</code>: the position of a view in the plane of the main lens, in units of the aperture radius, with Y to the left and Z up; <code>--pose 0 0</code> is the centre of the main lens. <code>--spiral N</code> renders N views on a two-turn spiral out to <code>--radius</code>.</li>
+      <li><code>--target X Y Z</code>: a scene point (mm, X forward, Y left, Z up) that every view turns towards. Without it, the views look along the optical axis.</li>
+    </ul>
+    <p>Without a display, the script starts an Xvfb for each run. <code>--out</code> receives one <code>view_NNN.png</code> per pose, <code>poses.json</code> with the position of each view in mm, and <code>rvs/</code> with the depth map, the RVS files and the log. See the <a href="https://github.com/LISA-VR/PlenoRVS" target="_blank">README</a> for the camera model.</p>
+  </div>
+</section>
+
 <!-- References -->
 <section class="section">
   <div class="container is-max-desktop content">
